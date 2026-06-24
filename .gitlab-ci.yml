@@ -16,6 +16,8 @@ test:
   image: python:3.11-slim
   before_script:
     - pip install flask mysql-connector-python pytest pytest-cov
+  variables:
+    PYTHONPATH: "."
   script:
     - pytest --cov=app tests/ --cov-report term-missing
 
