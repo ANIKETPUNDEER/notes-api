@@ -4,6 +4,7 @@ import os
 
 app = Flask(__name__)
 
+
 def get_db():
     return mysql.connector.connect(
         host=os.environ.get('DB_HOST', 'localhost'),
@@ -11,6 +12,7 @@ def get_db():
         password=os.environ.get('DB_PASSWORD', ''),
         database=os.environ.get('DB_NAME', 'notesdb')
     )
+
 
 @app.route('/notes', methods=['POST'])
 def create_note():
@@ -31,6 +33,7 @@ def create_note():
         'content': data['content']
     }), 201
 
+
 @app.route('/notes', methods=['GET'])
 def get_notes():
     db = get_db()
@@ -40,6 +43,7 @@ def get_notes():
     cursor.close()
     db.close()
     return jsonify(notes), 200
+
 
 @app.route('/notes/<int:note_id>', methods=['GET'])
 def get_note(note_id):
@@ -53,6 +57,7 @@ def get_note(note_id):
         return jsonify({'error': 'Note not found'}), 404
     return jsonify(note), 200
 
+
 @app.route('/notes/<int:note_id>', methods=['PUT'])
 def update_note(note_id):
     data = request.json
@@ -65,7 +70,9 @@ def update_note(note_id):
     db.commit()
     cursor.close()
     db.close()
-    return jsonify({'id': note_id, 'title': data['title'], 'content': data['content']}), 200
+    return jsonify(
+        {'id': note_id, 'title': data['title'], 'content': data['content']}), 200
+
 
 @app.route('/notes/<int:note_id>', methods=['DELETE'])
 def delete_note(note_id):
@@ -76,6 +83,7 @@ def delete_note(note_id):
     cursor.close()
     db.close()
     return jsonify({'message': 'Deleted successfully'}), 200
+
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
