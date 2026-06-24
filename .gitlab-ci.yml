@@ -10,3 +10,21 @@ lint:
     - pip install flake8
   script:
     - flake8 app.py --max-line-length=100
+
+test:
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - pip install flask mysql-connector-python pytest pytest-cov
+  script:
+    - pytest --cov=app tests/ --cov-report term-missing
+
+build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - docker build -t notes-api .
