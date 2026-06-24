@@ -26,3 +26,8 @@ def test_note_not_found(client):
         mock_db.return_value.cursor.return_value = mock_cursor
         response = client.get('/notes/99999')
         assert response.status_code == 404  
+
+
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'ok'}), 200
