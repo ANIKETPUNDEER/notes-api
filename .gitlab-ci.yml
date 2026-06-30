@@ -10,6 +10,8 @@ lint:
     - pip install flake8
   script:
     - flake8 app.py --max-line-length=100
+  tags:
+    - notes-api
 
 test:
   stage: test
@@ -20,7 +22,9 @@ test:
     PYTHONPATH: "."
   script:
     - pytest --cov=app tests/ --cov-report term-missing
-
+  tags:
+    - notes-api
+    
 build:
   stage: build
   image: docker:24
