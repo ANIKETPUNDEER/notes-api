@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; }
+        input, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        textarea { height: 80px; resize: none; }
+        button { width: 100%; padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #45a049; }
+        .note { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .note h3 { color: #333; margin-bottom: 5px; }
+        .note p { color: #666; font-size: 13px; }
+        .note-actions { margin-top: 10px; display: flex; gap: 8px; }
+        .delete-btn { background: #e74c3c; padding: 5px 10px; font-size: 12px; width: auto; }
+        .delete-btn:hover { background: #c0392b; }
+        .created { font-size: 11px; color: #999; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Notes</h1>
+
+        <input type="text" id="title" placeholder="Title" />
+        <textarea id="content" placeholder="Write your note..."></textarea>
+        <button onclick="createNote()">Add Note</button>
+
+        <div id="notes-list" style="margin-top: 20px;"></div>
+    </div>
+
+    <script>
+        const API = '';
+
+        async function loadNotes() {
+            const res = await fetch(`${API}/notes`);
+            const notes = await res.json();
+            const list = document.getElementById('notes-list');
+            list.innerHTML = '';
+            notes.reverse().forEach(note => {
+                list.innerHTML += `
+                    <div class="note">
+                        <h3>${note.title}</h3>
+                        <p>${note.content}</p>
+                        <div class="created">${new Date(note.created_at).toLocaleString()}</div>
+                        <div class="note-actions">
+                            <button class="delete-btn" onclick="deleteNote(${note.id})">Delete</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        async function createNote() {
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            if (!title) return alert('Title is required');
+            await fetch(`${API}/notes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content })
+            });
+            document.getElementById('title').value = '';
+            document.getElementById('content').value = '';
+            loadNotes();
+        }
+
+        async function deleteNote(id) {
+            await fetch(`${API}/notes/${id}`, { method: 'DELETE' });
+            loadNotes();
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
