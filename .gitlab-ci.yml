@@ -4,6 +4,9 @@ stages:
   - build
   - deploy
 
+variables:
+  PYTHONPATH: "."
+
 lint:
   stage: lint
   image: python:3.11-slim
@@ -11,21 +14,17 @@ lint:
     - pip install flake8
   script:
     - flake8 app.py --max-line-length=100
-  tags:
-    - notes-api
 
 test:
   stage: test
   image: python:3.11-slim
-  before_script:
-    - pip install flask mysql-connector-python pytest pytest-cov
   variables:
     PYTHONPATH: "."
+  before_script:
+    - pip install flask mysql-connector-python pytest pytest-cov
   script:
     - pytest --cov=app tests/ --cov-report term-missing
-  tags:
-    - notes-api
-    
+
 build:
   stage: build
   image: docker:24
@@ -35,8 +34,6 @@ build:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build -t notes-api .
-  tags:
-    notes-api
 
 deploy:
   stage: deploy
@@ -44,8 +41,8 @@ deploy:
     - notes-api
   script:
     - cd /home/vboxuser/Desktop/notes-api
-    - sudo docker compose down
-    - sudo docker compose build --no-cache
-    - sudo docker compose up -d
+    - docker compose down
+    - docker compose build --no-cache
+    - docker compose up -d
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
