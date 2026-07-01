@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 import mysql.connector
 import os
 
@@ -85,6 +85,9 @@ def delete_note(note_id):
     db.close()
     return jsonify({'message': 'Deleted successfully'}), 200
 
+@app.route('/')
+def index():
+    return send_from_directory('static', 'index.html')
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
