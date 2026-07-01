@@ -2,6 +2,7 @@ stages:
   - lint
   - test
   - build
+  - deploy
 
 lint:
   stage: lint
@@ -34,3 +35,17 @@ build:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build -t notes-api .
+  tags:
+    notes-api
+
+deploy:
+  stage: deploy
+  tags:
+    - notes-api
+  script:
+    - cd /home/vboxuser/Desktop/notes-api
+    - sudo docker compose down
+    - sudo docker compose build --no-cache
+    - sudo docker compose up -d
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
