@@ -41,6 +41,13 @@ deploy:
     - notes-api
   script:
     - cd $CI_PROJECT_DIR
+    - docker compose down
+    - docker compose build --no-cache
+    - docker compose up -d
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  script:
+    - cd $CI_PROJECT_DIR
     - sudo /usr/bin/docker compose down
     - sudo /usr/bin/docker compose build --no-cache
     - sudo /usr/bin/docker compose up -d
